@@ -4,7 +4,7 @@
 
 <p align="center"><b>허밍과 간단한 선택만으로 AI가 음악을 만들어주는 웹 서비스</b></p>
 
-<p align="center">중앙대학교 소프트웨어학부 캡스톤디자인 · 프론트엔드 레포지토리</p>
+<p align="center">중앙대학교 소프트웨어학부 캡스톤디자인</p>
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/172c6083-0238-48f4-abf7-25e66eafacb6" alt="Humming Bird 서비스 화면" width="90%" />

@@ -2,175 +2,172 @@
   <img src="./src/assets/humming-bird-title.svg" alt="Humming Bird" width="500" />
 </p>
 
-허밍을 업로드하면 AI가 완성된 음악을 만들어주는 웹 애플리케이션.
-장르, 분위기, 악기, 키, 템포, 길이를 단계적으로 선택하고 자신의 멜로디를 녹음하거나 업로드하면, 백엔드 AI 엔진이 완성된 음악 파일을 생성합니다.
+<p align="center"><b>허밍과 간단한 선택만으로 AI가 음악을 만들어주는 웹 서비스</b></p>
+
+<p align="center">중앙대학교 소프트웨어학부 캡스톤디자인 · 프론트엔드 레포지토리</p>
 
 <p align="center">
-<img alt="KakaoTalk_20260705_014326721" src="https://github.com/user-attachments/assets/172c6083-0238-48f4-abf7-25e66eafacb6" />
+  <img src="https://github.com/user-attachments/assets/172c6083-0238-48f4-abf7-25e66eafacb6" alt="Humming Bird 서비스 화면" width="90%" />
 </p>
 
+<br>
 
----
+## 💡 개발 배경
 
-## 주요 기능
+떠오른 멜로디를 음악으로 완성하려면 악기 연주나 작곡 지식이 필요합니다.<br>
+Humming Bird는 전문 지식이 없어도 허밍과 몇 가지 선택만으로 음악을 만들 수 있도록 돕습니다.
 
-- **멜로디 업로드 / 실시간 녹음** — 시작·메인·끝 3구간 허밍을 MP3 파일로 업로드하거나 브라우저에서 직접 녹음
-- **단계별 작곡 위저드** — 장르 → 분위기 → 악기 → 키 → 템포 → 길이를 직관적인 10단계 플로우로 선택
-- **비동기 AI 음악 생성** — 백엔드 Job 시스템에 요청 후 완료될 때까지 실시간 진행률 폴링
-- **생성 중 미니게임** — 로딩 대기 시간을 위한 캔버스 기반 Dino 스타일 게임
-- **결과 재생 및 저장** — 생성된 음악을 브라우저에서 바로 재생, MP3 다운로드, 이름 지정 후 보관함 저장
-- **내 보관함** — 로그인한 사용자별로 생성 음악 목록 관리, 이름 수정·재생·다운로드·삭제
-- **참고 이미지 업로드** — 분위기 레퍼런스 이미지를 함께 전달하여 AI 생성 방향 지시
+| 기존 방식 | Humming Bird |
+|---|---|
+| 악기를 연주하거나 악보를 작성 | **허밍**을 녹음하거나 업로드 |
+| 작곡 프로그램의 사용법을 학습 | 질문에 답하며 **단계별로 선택** |
 
----
+<br>
 
-## 실행 방법
+## 🧭 사용 흐름
 
-### 요구사항
+| 1. 허밍 입력 | 2. 스타일 선택 |
+|:---:|:---:|
+| <img src="docs/images/step1-humming.png" width="400" alt="허밍 업로드 및 녹음 화면"> | <img src="docs/images/step2-style.png" width="400" alt="키 선택 화면"> |
+| 파일을 업로드하거나 브라우저에서 녹음 | 장르, 분위기, 키 등을 단계별로 선택 |
+| **3. 음악 생성** | **4. 결과 확인** |
+| <img src="docs/images/step3-generating.png" width="400" alt="생성 중 미니게임 화면"> | <img src="docs/images/step4-result.png" width="400" alt="생성 결과 화면"> |
+| 생성되는 동안 미니게임 제공 | 재생, 다운로드, 보관함 저장 |
 
-- Node.js 18+
-- npm 9+
+<details>
+<summary><b>단계별 상세 설명</b></summary>
 
-### 개발 서버
+<br>
+
+| 단계 | 주요 기능 |
+|:---:|---|
+| **1. 허밍 입력** | ① 시작·메인·끝 세 구간으로 나누어 입력 (메인 필수)<br>② MP3 파일 업로드 또는 브라우저 녹음<br>③ 업로드 전 미리 듣기 |
+| **2. 스타일 선택** | ① 장르 → 분위기 → 악기 → 키 → 길이 → 템포 순서로 선택<br>② 선택한 장르에 맞는 분위기 제시<br>③ 검토 화면에서 원하는 항목만 수정 |
+| **3. 음악 생성** | ① 생성 요청을 작업으로 등록<br>② 3초 간격으로 완료 여부 확인<br>③ 대기 중 미니게임 제공 |
+| **4. 결과 확인** | ① 생성된 음악 재생 및 다운로드<br>② 이름을 지정해 보관함에서 관리 |
+
+현재 AI 음악 생성에는 메인 멜로디, 장르, 분위기, 길이가 반영됩니다.
+
+</details>
+
+<br>
+
+## 🔧 핵심 구현
+
+| 과제 | 해결 방법 | 기술 |
+|---|---|---|
+| 음악 생성에 오랜 시간이 걸림 | 요청과 결과 수신을 분리하고 완료 여부를 주기적으로 확인 | Job 폴링 |
+| 페이지를 이동하면 선택한 값이 사라짐 | 단계마다 선택값을 저장하고 검토 화면에서 복원 | sessionStorage |
+| 생성이 끝날 때까지 기다려야 함 | 대기 화면에서 즐길 수 있는 미니게임 구현 | Canvas API |
+| 페이지가 많아 처음 불러올 코드가 많음 | 화면에 필요한 페이지만 나누어 로드 | React.lazy |
+
+<br>
+
+## 🏗️ 시스템 구조
+
+```mermaid
+flowchart LR
+    Web["웹<br/>React"] -->|허밍 업로드 · 생성 요청| API["백엔드<br/>Spring Boot"]
+    Web -.->|3초마다 상태 확인| API
+    API --> DB[("AWS RDS<br/>MySQL")]
+    API --> S3[("AWS S3")]
+    API -->|멜로디 + 스타일| AI["AI 서버<br/>FastAPI"]
+    subgraph GEN["음악 생성"]
+        BP["Basic Pitch<br/>허밍의 음 추출"] --> MG["MusicGen<br/>음악 생성"]
+    end
+    AI --> GEN
+```
+
+- **비동기 처리**: 백엔드는 생성 요청을 작업으로 등록해 바로 응답합니다. 프론트엔드는 작업 번호로 완료 여부를 최대 5분 동안 확인합니다.
+- **음악 생성**: AI 서버는 허밍에서 음을 추출한 뒤, 그 멜로디와 선택한 스타일을 바탕으로 음악을 만듭니다.
+
+<details>
+<summary><b>인증과 데이터 저장 방식</b></summary>
+
+<br>
+
+로그인하면 발급되는 JWT를 저장하고, API를 요청할 때 `Authorization` 헤더에 담아 전송합니다.
+
+| 저장소 | 저장하는 데이터 | 유지 범위 |
+|---|---|---|
+| `sessionStorage` | 단계별 선택값, 마지막 생성 결과 | 브라우저 탭 |
+| `localStorage` | JWT, 사용자 정보, 보관함 목록 | 브라우저 |
+| AWS S3 | 업로드한 허밍, 생성된 음악 | 서버 |
+
+</details>
+
+<br>
+
+## 🛠️ 기술 스택
+
+| 영역 | 기술 |
+|---|---|
+| **프론트엔드** | ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React%20Router-CA4245?style=flat-square&logo=reactrouter&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white) |
+| **백엔드** | ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white) ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white) |
+| **AI** | ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white) ![MusicGen](https://img.shields.io/badge/MusicGen-0467DF?style=flat-square&logo=meta&logoColor=white) ![Basic Pitch](https://img.shields.io/badge/Basic%20Pitch-1DB954?style=flat-square&logo=spotify&logoColor=white) |
+| **인프라** | ![AWS EC2](https://img.shields.io/badge/AWS%20EC2-FF9900?style=flat-square) ![AWS RDS](https://img.shields.io/badge/AWS%20RDS-527FFF?style=flat-square) ![AWS S3](https://img.shields.io/badge/AWS%20S3-569A31?style=flat-square) ![Hugging Face](https://img.shields.io/badge/Hugging%20Face-FFD21E?style=flat-square&logo=huggingface&logoColor=black) |
+
+<br>
+
+## 🚀 실행 방법
+
+Node.js 20.19 이상이 필요합니다.
 
 ```bash
 npm install
 npm run dev
 ```
 
-기본적으로 `/api` 경로는 Vite 프록시를 통해 로컬 백엔드(`http://localhost:8080`)로 전달됩니다.
-백엔드를 로컬에서 실행하는 방법은 [Back-End README](https://github.com/CAU-Capstone1/Back-End#readme)를 참고하세요.
+개발 서버는 `/api` 요청을 로컬 백엔드(`http://localhost:8080`)로 전달합니다. 백엔드 실행 방법은 [Back-End 레포지토리](https://github.com/CAU-Capstone1/Back-End#readme)에 있습니다.
 
-### 환경변수 설정
+<details>
+<summary><b>환경 변수와 배포용 빌드</b></summary>
+
+<br>
 
 ```bash
-# .env.development (기본값 사용 시 생략 가능)
+# .env.development (기본값을 사용하면 생략 가능)
 VITE_API_BASE_URL=/api
 
-# .env.local (선택) 개발 서버 프록시가 연결할 백엔드 주소, 기본값 http://localhost:8080
+# .env.local (선택) 개발 서버가 연결할 백엔드 주소
 API_PROXY_TARGET=http://localhost:8080
 
 # .env.production
 VITE_API_BASE_URL=https://your-backend-url/api
 ```
 
-### 프로덕션 빌드
-
 ```bash
 npm run build
 npm run preview
 ```
 
----
+</details>
 
-## 기술 스택
+<details>
+<summary><b>폴더 구조</b></summary>
 
-| 분류          | 라이브러리         | 버전 |
-| ------------- | ------------------ | ---- |
-| UI 프레임워크 | React              | 19.1 |
-| 언어          | TypeScript         | 5.9  |
-| 빌드 도구     | Vite               | 7.1  |
-| 라우팅        | React Router       | 7.9  |
-| 스타일링      | Tailwind CSS       | 4.1  |
-| HTTP          | Fetch API (native) | —    |
-
-**외부 서비스**
-
-- AWS S3 — 오디오 파일 저장
-- 백엔드 AI 엔진 — `/api/compose` 엔드포인트로 음악 생성 요청
-
----
-
-## 폴더 구조
+<br>
 
 ```
 src/
-├── api/                    # 백엔드 API 호출 함수
-│   ├── authApi.ts          # 회원가입 / 로그인 / 로그아웃
-│   ├── createComposition.tsx # 작곡 요청
-│   ├── checkJobStatus.tsx  # Job 상태 폴링
-│   └── uploadAudio.tsx     # S3 오디오 업로드
-│
-├── components/             # 재사용 UI 컴포넌트
-│   ├── button.tsx          # 7가지 버튼 변형
-│   ├── textInput.tsx       # 자동 리사이즈 텍스트 입력
-│   ├── audioFile.tsx       # 3구간 오디오 업로드/녹음
-│   ├── optionCard.tsx      # 그리드 선택 카드
-│   ├── questionLayout.tsx  # 질문 페이지 공통 레이아웃
-│   ├── visualUploader.tsx  # 이미지 업로드 (drag & drop)
-│   ├── GlobalHeader.tsx    # 인증 상태 반영 헤더
-│   ├── CursorSparkles.tsx  # 커서 파티클 캔버스 효과
-│   ├── DinoGame.tsx        # 로딩 중 미니게임
-│   └── MusicGeneratingLoader.tsx # 생성 중 로딩 화면
-│
-├── layout/
-│   └── AppLayout.tsx       # 공통 레이아웃 + 페이지 트랜지션
-│
-├── pages/                  # 라우트 페이지 (13개)
-│   ├── A_startPage.tsx     # 인트로
-│   ├── B_mainPage.tsx      # 오디오 업로드
-│   ├── C_visualUploadPage.tsx
-│   ├── D_whatPage1.tsx     # 장르 선택
-│   ├── E_whatPage2.tsx     # 무드 선택
-│   ├── F_instrumentPage.tsx
-│   ├── G_keyPage.tsx
-│   ├── H_tempoPage.tsx
-│   ├── I_lengthPage.tsx
-│   ├── J_reviewPage.tsx    # 리뷰 + 생성 요청
-│   ├── K_musicResultPage.tsx # 결과 재생 + 저장
-│   ├── L_myPage.tsx        # 내 보관함
-│   ├── M_loginPage.tsx
-│   └── N_signupPage.tsx
-│
-├── router/
-│   └── root.tsx            # React Router 설정 (lazy loading)
-│
-└── utils/
-    ├── auth.ts             # 토큰 + 사용자 상태 관리
-    ├── compositionSession.ts # 위저드 답변 sessionStorage 관리
-    ├── musicStorage.ts     # 저장된 음악 localStorage 관리
-    └── valueLabels.ts      # 선택값 → 표시 텍스트 변환
+├── api/          # 백엔드 API 호출 (인증, 업로드, 작곡 요청, 상태 확인)
+├── components/   # 공통 UI, 녹음·업로드, 미니게임
+├── hooks/        # 오디오 재생, 상태 확인, 자동 저장
+├── layout/       # 공통 레이아웃
+├── lib/          # API 클라이언트
+├── pages/        # 화면 14개
+├── router/       # 라우팅
+└── utils/        # 인증, 선택값·보관함 저장, 다운로드
 ```
 
----
+</details>
 
-## 아키텍처 설명
+<br>
 
-### 작곡 위저드 플로우
+## 📁 레포지토리
 
-```
-시작 → 오디오 업로드 → [이미지 업로드] → 장르 → 무드 → 악기 → 키 → 템포 → 길이 → 리뷰 → 결과
-  A         B               C              D      E      F      G      H       I      J       K
-```
-
-각 단계의 선택값은 `sessionStorage`에 저장됩니다. 이를 통해 페이지 이동·새로고침 시에도 이전 답변이 유지되며, 리뷰 페이지에서 개별 단계로 돌아가 수정 후 복귀할 수 있습니다.
-
-### 비동기 음악 생성
-
-```
-ReviewPage
-  └─ POST /api/compose
-       └─ 응답: { jobId }
-            └─ pollJobUntilComplete(jobId, { intervalMs: 3000, maxAttempts: 100 })
-                 └─ GET /api/job/{jobId} 반복 (최대 5분)
-                      └─ status: SUCCEEDED → { musicUrl }
-                           └─ navigate("/musicResult")
-```
-
-생성 요청과 결과 수신이 분리된 비동기 아키텍처입니다. 생성 중에는 진행률(progress %)을 주기적으로 확인하며 로딩 화면에 표시합니다.
-
-### 인증 흐름
-
-```
-로그인 → accessToken → localStorage["auth:token"]
-                            └─ API 요청 시 Authorization: Bearer {token} 헤더에 자동 추가
-                            └─ 새로고침 시 localStorage에서 복구
-```
-
-### 데이터 저장 계층
-
-| 저장소           | 용도                                    | 범위           |
-| ---------------- | --------------------------------------- | -------------- |
-| `sessionStorage` | 위저드 진행 중 선택값, 마지막 API 응답  | 탭 단위        |
-| `localStorage`   | JWT 토큰, 사용자 정보, 생성된 음악 목록 | 브라우저 단위  |
-| AWS S3           | 업로드된 오디오 파일                    | 서버 영구 저장 |
+| 레포 | 내용 |
+|---|---|
+| **Front-End** (현재) | 웹 프론트엔드 |
+| [Back-End](https://github.com/CAU-Capstone1/Back-End) | 인증, 파일 저장, 생성 작업 관리 |
+| [AI](https://github.com/CAU-Capstone1/AI) | 허밍 분석, 음악 생성 서버 |
